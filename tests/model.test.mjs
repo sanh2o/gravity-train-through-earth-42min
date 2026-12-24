@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chordKm, uniformTimeMin, premTimeMin, maxDepthKm, maxSpeedKms } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('uniform Earth drop time is ~42.2 min', () => assert.ok(Math.abs(uniformTimeMin() - 42.2) < 0.05));
+test('antipodal chord equals Earth diameter ~12,742 km', () => assert.ok(Math.abs(chordKm(20015) - 12742) < 5));
+test('antipodal max depth is ~6,371 km', () => assert.ok(Math.abs(maxDepthKm(20015) - 6371) < 5));
+test('antipodal peak speed is ~7.91 km/s', () => assert.ok(Math.abs(maxSpeedKms(20015) - 7.91) < 0.05));
+test('PREM antipodal drop is ~38.2 min', () => assert.ok(Math.abs(premTimeMin(20015) - 38.2) < 0.1));
+test('zero distance gives zero chord and depth', () => { assert.equal(chordKm(0), 0); assert.equal(maxDepthKm(0), 0); });
+test('longer surface arc gives deeper tunnel', () => assert.ok(maxDepthKm(5570) > maxDepthKm(1150)));
+test('longer arc gives higher peak speed', () => assert.ok(maxSpeedKms(5570) > maxSpeedKms(1150)));
+test('chord always <= surface distance', () => assert.ok(chordKm(5570) < 5570));
+test('PREM time strictly <= uniform time', () => assert.ok(premTimeMin(3360) <= uniformTimeMin()));
+test('Mumbai-Delhi chord ~1,148 km', () => assert.ok(chordKm(1150) > 1140 && chordKm(1150) < 1152));
+test('dataset has 6 routes', () => assert.equal(data.routes.length, 6));

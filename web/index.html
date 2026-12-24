@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Gravity Train Through the Earth</title>
+<meta name="description" content="If you drilled a frictionless straight tunnel between ANY two cities on Earth and dropped in, how long is the ride?">
+<meta property="og:title" content="Gravity Train Through the Earth">
+<meta property="og:description" content="If you drilled a frictionless straight tunnel between ANY two cities on Earth and dropped in, how long is the ride?">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #421 · Bizarre urban, transit &amp; megaproject thought experiments · MargaGrid · GLOBAL · CL · NZ · AR</div>
+  <h1>If you drilled a frictionless straight tunnel between ANY two cities on Earth and dropped in, how long is the ride?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters…</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Peak speed (km/s) and transit time vs. chord distance</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Uniform-Earth drop time is amazingly constant; peak mid-tunnel speed scales linearly with chord length.</p>
+</div>
+<div class="card panel" style="margin:16px 0">
+  <div class="sec-h"><h3 style="margin:0">Point-to-point vacuum gravity-train routes</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+<div class="grid g2" style="margin:16px 0">
+  <div class="callout teal" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px">Ponder &amp; Commentate</div>
+    <p>Simple harmonic motion does not care whether your tunnel barely scrapes under the Atlantic or pierces straight through the planet&#x27;s molten core: longer tunnels accelerate harder along the chord, cancelling the extra distance to the last millisecond.</p><p>Sadly, real tunnels face 5,000 °C iron cores, 360 GPa pressure, and deadly Coriolis wall-scraping — making this the ultimate armchair transit fantasy.</p>
+  </div>
+  <div class="callout" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px;color:#8a6115">Make It Useful · Rule of Thumb</div>
+    <ul style='margin:0;padding-left:18px'><li>Even a tiny 500 km chord tunnel would hit ~2,800 km/h with zero onboard fuel — illustrating why vacuum maglev (Hyperloop) chases frictionless freefall economics.</li><li>Always remember to check uniform-density assumptions: Earth&#x27;s iron core shaves 4 full minutes off the textbook classic!</li></ul>
+  </div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { chordKm, uniformTimeMin, premTimeMin, maxDepthKm, maxSpeedKms } from './js/model.js';
+renderChrome({"brandMain": "42.2 min", "brandSub": "Harmonic Earth-Tunnel Math", "repo": "https://github.com/sanh2o/gravity-train-through-earth-42min", "tabs": [["home", "index.html", "Overview"], ["calc", "calculator.html", "Calculator"], ["meth", "methods.html", "Methods"]], "active": "home", "footerHtml": "<span>Open-data &amp; first-principles audit</span><span>MIT License</span>"});
+const data = await (await fetch('./data/study.json')).json();
+const rows = data.routes.map(r => ({ ...r, ch: chordKm(r.surface_km), depth: maxDepthKm(r.surface_km), vmax: maxSpeedKms(r.surface_km), tPrem: premTimeMin(r.surface_km) }));
+document.getElementById('thesis').innerHTML = `Under uniform Earth density, <strong>Mumbai–Pune</strong> and <strong>straight through the Earth’s core</strong> both take exactly <strong>${fmt.n(uniformTimeMin(), 1)} minutes</strong>! With Earth’s dense iron core (PREM), the antipodal drop finishes in <strong>${fmt.n(rows[5].tPrem, 1)} min</strong> at <strong>${fmt.n(rows[5].vmax, 2)} km/s</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>42.2 min</b><span>Uniform-density drop</span></div><div class="kpi good"><b>38.2 min</b><span>PREM core drop</span></div><div class="kpi warn"><b>${fmt.n(rows[5].vmax, 2)} km/s</b><span>Core peak speed</span></div><div class="kpi"><b>${fmt.n(rows[4].depth, 0)} km</b><span>LON–NYC max depth</span></div>`;
+const W = 680, H = 210, sx = scale(0, 8.5, 200, W - 70);
+const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, document.getElementById('chart'));
+rows.forEach((r, i) => { const y = 12 + i * 32; text(g, 192, y + 16, r.name, { 'text-anchor': 'end', 'font-size': 10 }); const b = svg('rect', { x: 200, y: y + 2, width: Math.max(3, sx(r.vmax) - 200), height: 21, rx: 3, fill: r.depth > 500 ? COL.terra : COL.teal }, g); text(g, sx(r.vmax) + 6, y + 16, `${fmt.n(r.vmax, 2)} km/s (${fmt.n(r.tPrem, 1)}m)`, { class: 'lbl' }); hover(b, `<b>${r.name}</b><br>Depth: ${fmt.n(r.depth, 0)} km · Chord: ${fmt.n(r.ch, 0)} km`); });
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Route</th><th class="n">Chord (km)</th><th class="n">Max Depth</th><th class="n">Peak (km/s)</th><th class="n">PREM (min)</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${r.name}</td><td class="n">${fmt.n(r.ch, 0)}</td><td class="n">${fmt.n(r.depth, 0)} km</td><td class="n">${fmt.n(r.vmax, 2)}</td><td class="n">${fmt.n(r.tPrem, 1)}</td></tr>`).join('') + `</tbody>`;
+</script>
+</body></html>
